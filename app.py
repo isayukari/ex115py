@@ -5,7 +5,7 @@ pessoas = {}
 
 
 while True:
-    resposta = menu(['ver pessoas','cadastrar','deletar','sair'])
+    resposta = menu(['ver pessoas','cadastrar','deletar','atualizar','sair'])
     if resposta == 1:
         print('opção 1')
         galera = json.load(open('pessoas.json', 'r', encoding='utf-8'))
