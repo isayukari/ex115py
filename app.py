@@ -50,8 +50,28 @@ while True:
         with open('pessoas.json', 'r', encoding='utf-8') as arq:
             ad_pessoas = json.load(arq)
 
-    elif resposta == 4:
+    if resposta == 4:
+        c = 0
+        galera = json.load(open('pessoas.json', 'r', encoding='utf-8'))
+        for pessoa in galera:
+            print(f'{c}. {pessoa["nome"]}')
+            c += 1
+        p = int(input('digite o numero da pessoa que deseja atualizar a idade:'))
+        atualizar = galera[p]
+        print(atualizar)
+        atualizar['idade'] =int(input('digite a idade'))
+        print(atualizar)
+
+        with open('pessoas.json', 'w', encoding='utf-8') as arq:
+            json.dump(galera, arq, indent=4, ensure_ascii=False)
+
+        with open('pessoas.json', 'r', encoding='utf-8') as arq:
+            ad_pessoas = json.load(arq)
+
+    elif resposta == 5:
         print('saindo')
         break
     else:
         print('ERRO, digite uma opção valida!')
+
+ 
