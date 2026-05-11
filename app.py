@@ -2,7 +2,7 @@ from helper import *
 from time import sleep
 import json
 
-ARQUIVO = 'pessoas.json'
+ARQUIVO = 'pessoa.json'
 
 def carregar():
     try:
