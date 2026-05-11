@@ -1,77 +1,69 @@
-from biblioteca import*
+from helper import *
+from time import sleep
 import json
-galera = []
-pessoas = {}
+
+ARQUIVO = 'pessoas.json'
+
+def carregar():
+    try:
+        with open(ARQUIVO, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def salvar(galera):
+    with open(ARQUIVO, 'w', encoding='utf-8') as f:
+        json.dump(galera, f, indent=4, ensure_ascii=False)
+
+def listar(galera):
+    if not galera:
+        print('Nenhuma pessoa cadastrada.')
+        return
+    for pessoa in galera:
+        print(f'{pessoa["nome"]} - {pessoa["idade"]} anos')
+
+def confirmar(msg='Deseja continuar? [S/N] '):
+    while True:
+        resp = input(msg).strip().upper()
+        if resp in ('S', 'N'):
+            return resp == 'S'
+        print('Erro! Responda apenas S ou N')
 
 
 while True:
-    resposta = menu(['ver pessoas','cadastrar','deletar','atualizar','sair'])
-    if resposta == 1:
-        print('opção 1')
-        galera = json.load(open('pessoas.json', 'r', encoding='utf-8'))
-        for pessoa in galera:
-            print(f'{pessoa["nome"]} - {pessoa["idade"]}anos')
+    resp = menu(['Ver pessoas', 'Cadastrar', 'Deletar', 'Atualizar', 'Sair'])
+    galera = carregar()
 
-    elif resposta == 2:
-        print('opção 2')
-        galera = json.load(open('pessoas.json', 'r', encoding='utf-8'))
-        while True:
-            pessoas['nome'] = input("Digite seu nome: ")
-            pessoas['idade'] = int(input("Digite sua idade: "))
-            galera.append(pessoas.copy())
-
-            with open('pessoas.json', 'w', encoding='utf-8') as arq:
-                json.dump(galera, arq, indent=4, ensure_ascii=False)
-
-            with open('pessoas.json', 'r', encoding='utf-8') as arq:
-                ad_pessoas = json.load(arq)
+    match resp:
+        case 1:
+            print('** Listando usuários **')
+            listar(galera)
+            sleep(2)
+        case 2:
+            print('** Cadastrando usuário **')
             while True:
-                resp = str(input('Deseja continuar? [S/N]')).strip().upper()[0]
-                if resp in 'SN':
+                nome = input('Digite seu nome: ')
+                idade = leiaInt('Digite sua idade: ')
+                galera.append({'nome': nome, 'idade': idade})
+                salvar(galera)
+                if not confirmar():
                     break
-                print('Erro! Responda apenas S ou N')
-            if resp == 'N':
-                break
+        case 3:
+            print('** Deletando usuário **')
+            listar(galera)
+            idx = leiaInt('Digite o número: ')
+            galera.pop(idx)
+            salvar(galera)
+        case 4:
+            print('** Atualizando usuário **')
+            listar(galera)
+            idx = leiaInt('Digite o número da pessoa: ')
+            galera[idx]['idade'] = leiaInt('Digite a nova idade: ')
+            salvar(galera)
+        case 5:
+            print('Saindo...')
+            sleep(1)
+            break
 
-
-    elif resposta == 3:
-        print('opção 3')
-        n = 0
-        galera = json.load(open('pessoas.json', 'r', encoding='utf-8'))
-        for pessoa in galera:
-            print(f'{n}. {pessoa["nome"]}')
-            n += 1
-
-        galera.pop(int(input('digite um numero:')))
-
-        with open('pessoas.json', 'w', encoding='utf-8') as arq:
-            json.dump(galera, arq, indent=4, ensure_ascii=False)
-
-        with open('pessoas.json', 'r', encoding='utf-8') as arq:
-            ad_pessoas = json.load(arq)
-
-    if resposta == 4:
-        c = 0
-        galera = json.load(open('pessoas.json', 'r', encoding='utf-8'))
-        for pessoa in galera:
-            print(f'{c}. {pessoa["nome"]}')
-            c += 1
-        p = int(input('digite o numero da pessoa que deseja atualizar a idade:'))
-        atualizar = galera[p]
-        print(atualizar)
-        atualizar['idade'] =int(input('digite a idade'))
-        print(atualizar)
-
-        with open('pessoas.json', 'w', encoding='utf-8') as arq:
-            json.dump(galera, arq, indent=4, ensure_ascii=False)
-
-        with open('pessoas.json', 'r', encoding='utf-8') as arq:
-            ad_pessoas = json.load(arq)
-
-    elif resposta == 5:
-        print('saindo')
-        break
-    else:
-        print('ERRO, digite uma opção valida!')
-
- 
+        case _:
+            print('ERRO: digite uma opção válida!')
