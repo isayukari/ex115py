@@ -74,4 +74,3 @@ while True:
     else:
         print('ERRO, digite uma opção valida!')
 
- 
